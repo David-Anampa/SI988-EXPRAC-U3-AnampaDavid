@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../services/notification_service.dart';
 import '../../features/notificaciones/presentation/notificaciones_view.dart';
+import '../../features/acerca_de/presentation/views/acerca_de_view.dart';
 import '../../features/auth/domain/entities/user_entity.dart';
 import '../../features/auth/presentation/states/auth_state.dart';
 import '../../features/auth/presentation/viewmodels/auth_viewmodel.dart';
@@ -24,6 +25,7 @@ class AppRoutes {
   AppRoutes._();
 
   static const String login = '/login';
+  static const String acercaDe = '/acerca-de';
   static const String notificaciones = '/notificaciones';
   static const String admin = '/admin';
   static const String catalogos = '/admin/catalogos';
@@ -94,6 +96,10 @@ GoRouter createRouter(AuthViewModel authViewModel) {
         builder: (context, state) => const LoginView(),
       ),
       GoRoute(
+        path: AppRoutes.acercaDe,
+        builder: (context, state) => const AcercaDeView(),
+      ),
+      GoRoute(
         path: AppRoutes.admin,
         builder: (context, state) => const AdminDashboardView(),
       ),
@@ -156,16 +162,19 @@ GoRouter createRouter(AuthViewModel authViewModel) {
       final authState = authViewModel.state;
       final currentUser = authViewModel.currentUser;
       final isLoggingIn = state.matchedLocation == AppRoutes.login;
+      final isAcercaDe = state.matchedLocation == AppRoutes.acercaDe;
 
-      // Si no está autenticado, redirigir a login
+      // Si no está autenticado, redirigir a login (salvo Acerca de)
       final isAuthenticated =
           authState is AuthStateAuthenticated &&
           currentUser != null &&
           currentUser.activo;
 
       if (!isAuthenticated) {
-        return isLoggingIn ? null : AppRoutes.login;
+        return (isLoggingIn || isAcercaDe) ? null : AppRoutes.login;
       }
+
+      if (isAcercaDe) return null;
 
       final pending = NotificationService.instance.takePendingRoute(
         currentUser.uid,

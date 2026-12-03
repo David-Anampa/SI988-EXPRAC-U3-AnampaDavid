@@ -168,6 +168,12 @@ class SitraAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
           ),
+        if (ruta != '/acerca-de')
+          IconButton(
+            tooltip: 'Acerca de / Versión',
+            icon: Icon(Icons.info_outline_rounded, color: roleColor, size: 22),
+            onPressed: () => context.push('/acerca-de'),
+          ),
         IconButton(
           tooltip: 'Cerrar sesión',
           icon: Icon(Icons.logout_rounded, color: roleColor, size: 22),

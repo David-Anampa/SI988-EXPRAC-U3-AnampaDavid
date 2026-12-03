@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/routes/app_router.dart';
 import '../../../../core/widgets/diseno_adaptable.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -341,6 +343,12 @@ class _LoginViewState extends State<LoginView> {
                         color: AppColors.textSecondary,
                         height: 1.4,
                       ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () => context.push(AppRoutes.acercaDe),
+                      icon: const Icon(Icons.info_outline_rounded, size: 16),
+                      label: const Text('Acerca de / Versión'),
                     ),
                   ],
                 ),

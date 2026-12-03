@@ -1,6 +1,7 @@
 # Secretos — NUNCA versionar
 *.jks
 *.keystore
+key.properties
 *.p12
 *.mobileprovision
 .env

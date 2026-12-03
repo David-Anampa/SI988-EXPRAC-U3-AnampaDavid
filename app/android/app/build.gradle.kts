@@ -41,21 +41,30 @@ android {
 
     signingConfigs {
         create("release") {
-            keyAlias = keystoreProperties.getProperty("keyAlias")
-            keyPassword = keystoreProperties.getProperty("keyPassword")
-            val storeFilePath = keystoreProperties.getProperty("storeFile")
-            if (storeFilePath != null) {
-                storeFile = file(storeFilePath)
+            val envStorePath = System.getenv("KEYSTORE_PATH")
+            val envStorePass = System.getenv("KEYSTORE_PASSWORD")
+            val envKeyAlias = System.getenv("KEY_ALIAS")
+            val envKeyPass = System.getenv("KEY_PASSWORD")
+
+            val resolvedStorePath = envStorePath ?: keystoreProperties.getProperty("storeFile")
+            if (!resolvedStorePath.isNullOrBlank()) {
+                storeFile = file(resolvedStorePath)
             }
-            storePassword = keystoreProperties.getProperty("storePassword")
+            storePassword = envStorePass ?: keystoreProperties.getProperty("storePassword")
+            keyAlias = envKeyAlias ?: keystoreProperties.getProperty("keyAlias")
+            keyPassword = envKeyPass ?: keystoreProperties.getProperty("keyPassword")
         }
     }
 
     buildTypes {
         release {
-            val hasValidReleaseKey = keystorePropertiesFile.exists() &&
+            val hasEnvSigning = !System.getenv("KEYSTORE_PATH").isNullOrBlank() &&
+                !System.getenv("KEYSTORE_PASSWORD").isNullOrBlank() &&
+                !System.getenv("KEY_ALIAS").isNullOrBlank() &&
+                !System.getenv("KEY_PASSWORD").isNullOrBlank()
+            val hasFileSigning = keystorePropertiesFile.exists() &&
                 !keystoreProperties.getProperty("storePassword").isNullOrBlank()
-            signingConfig = if (hasValidReleaseKey) {
+            signingConfig = if (hasEnvSigning || hasFileSigning) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")
